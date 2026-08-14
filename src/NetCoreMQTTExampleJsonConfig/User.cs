@@ -27,7 +27,6 @@ public class User
     /// <summary>
     ///     Gets or sets the password.
     /// </summary>
-    [JsonIgnore]
     public string Password { get; set; } = string.Empty;
 
     /// <summary>
