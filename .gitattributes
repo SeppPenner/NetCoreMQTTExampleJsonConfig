@@ -4,6 +4,12 @@
 * text=auto
 
 ###############################################################################
+# The example certificate is binary, git must never normalize line endings in
+# it. Without this rule git decides that by heuristic.
+###############################################################################
+*.pfx binary
+
+###############################################################################
 # Set default behavior for command prompt diff.
 #
 # This is need for earlier builds of msysgit that does not have it on by

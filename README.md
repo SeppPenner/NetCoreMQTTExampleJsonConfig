@@ -366,11 +366,12 @@ Example:
 
 ## Create an openssl certificate
 ```bash
-openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365
+openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 3650
 openssl pkcs12 -export -out certificate.pfx -inkey key.pem -in cert.pem
 ```
 
-An example certificate is in the folder. Password for all is `test`.
+An example certificate is in the folder. Password for all is `test`. It is a throwaway certificate for local
+testing only, it is valid until 2036 and must not be used for anything else.
 
 Change history
 --------------
