@@ -3,14 +3,14 @@
 //   Copyright (c) All rights reserved.
 // </copyright>
 // <summary>
-//   A test class to test the <see cref="TopicCheckerTest" /> with the # operator.
+//   A test class to test the <see cref="TopicChecker" /> with the # operator.
 // </summary>
 // --------------------------------------------------------------------------------------------------------------------
 
-namespace TopicCheckerTest;
+namespace NetCoreMQTTExampleJsonConfig.Tests;
 
 /// <summary>
-///     A test class to test the <see cref="TopicCheckerTest" /> with the # operator.
+///     A test class to test the <see cref="TopicChecker" /> with the # operator.
 /// </summary>
 [TestClass]
 public class TopicCheckerTestsCrossOperator
