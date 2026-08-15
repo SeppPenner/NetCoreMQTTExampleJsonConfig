@@ -83,7 +83,7 @@ dotnet test src/NetCoreMQTTExampleJsonConfig.sln
 - Tests are MSTest, in the single test project `src/NetCoreMQTTExampleJsonConfig.Tests`, which
   follows the same package set as the sibling repositories: `Microsoft.NET.Test.Sdk`,
   `MSTest.TestAdapter`, `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`.
-  `dotnet test` runs 32 tests, they need no network and no broker. Each test of `AesCryptorTests`
+  `dotnet test` runs 35 tests, they need no network and no broker. Each test of `AesCryptorTests`
   writes into its own directory below `Path.GetTempPath()` and deletes it afterwards, so a test run
   leaves the working tree untouched. Never claim a test run happened without running it.
 - Beyond the tests, a behaviour change in the connection handling is only proven by a real client.
