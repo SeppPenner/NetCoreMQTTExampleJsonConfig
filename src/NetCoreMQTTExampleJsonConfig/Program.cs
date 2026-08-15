@@ -160,6 +160,13 @@ public sealed class Program
             }
             else
             {
+                if (!args.ClientId.StartsWith(currentUser.ClientIdPrefix, StringComparison.Ordinal))
+                {
+                    args.ReasonCode = MqttConnectReasonCode.ClientIdentifierNotValid;
+                    LogMessage(args, false);
+                    return Task.CompletedTask;
+                }
+
                 if (!ClientIdPrefixesUsed.Contains(currentUser.ClientIdPrefix))
                 {
                     ClientIdPrefixesUsed.Add(currentUser.ClientIdPrefix);

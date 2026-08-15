@@ -132,6 +132,10 @@ Do not silently "clean up" these, they are existing behaviour:
   1.0.6.0 to 1.0.12.0, which left `User.Password` empty for every user, so `args.Password != currentUser.Password`
   was always true and nobody could log in. `ConfigTests.ReadingTheShippedConfigReturnsThePasswords`
   is the regression test, it fails the moment the attribute comes back.
+- **A client identifier prefix is checked with `StartsWith`.** Until version 1.0.14.0 the prefix was
+  only registered in `ClientIdPrefixesUsed` and never compared, so a user with a `ClientIdPrefix`
+  was accepted with any client identifier at all. The check runs before the prefix is registered,
+  otherwise a rejected client would still add its prefix to that list.
 - **`clientIds` has to be filled.** The set exists to reject a client id that is already connected,
   `ClientDisconnectedAsync` removes from it, but until 1.0.13.0 nothing ever added to it, so the
   check was dead code. Entries are added on both success paths of `ValidateConnectionAsync`.
