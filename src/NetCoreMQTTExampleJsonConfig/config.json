@@ -35,7 +35,7 @@
       "UserName": "Hans2",
       "Password": "Test",
       "ClientIdPrefix": "Test_",
-      "ValidateClientId": false,
+      "ValidateClientId": true,
       "SubscriptionTopicLists": {
         "BlacklistTopics": [
           "g",

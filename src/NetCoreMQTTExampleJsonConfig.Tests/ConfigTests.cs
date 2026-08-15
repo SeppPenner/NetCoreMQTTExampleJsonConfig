@@ -115,18 +115,33 @@ public class ConfigTests
     }
 
     /// <summary>
-    ///     Checks that the shipped configuration file switches the client identifier validation off for every user.
-    ///     The example is meant to accept any client id, which only holds while the flag is written out.
+    ///     Checks that the shipped configuration file names the client identifier validation for every user. The
+    ///     example shows both sides on purpose: Hans and Hans3 accept any client id, the prefix user Hans2 is the one
+    ///     that has its client id checked.
     /// </summary>
     [TestMethod]
-    public void TheShippedConfigSwitchesTheClientIdValidationOff()
+    public void TheShippedConfigNamesTheClientIdValidationForEveryUser()
     {
         var config = TestDataProvider.GetShippedConfig();
 
-        foreach (var user in config.Users)
-        {
-            Assert.IsFalse(user.ValidateClientId, $"The client id validation of user {user.UserName} is switched on.");
-        }
+        Assert.IsFalse(config.Users.Single(u => u.UserName == "Hans").ValidateClientId);
+        Assert.IsTrue(config.Users.Single(u => u.UserName == "Hans2").ValidateClientId);
+        Assert.IsFalse(config.Users.Single(u => u.UserName == "Hans3").ValidateClientId);
+    }
+
+    /// <summary>
+    ///     Checks that the prefix user of the shipped configuration file has its client identifier checked. Without
+    ///     that flag the client identifier prefix is never compared against anything, which makes the second readme
+    ///     example pointless.
+    /// </summary>
+    [TestMethod]
+    public void TheShippedPrefixUserValidatesItsClientId()
+    {
+        var config = TestDataProvider.GetShippedConfig();
+        var prefixUser = config.Users.Single(u => u.UserName == "Hans2");
+
+        Assert.IsTrue(prefixUser.ValidateClientId);
+        Assert.AreEqual("Test_", prefixUser.ClientIdPrefix);
     }
 
     /// <summary>

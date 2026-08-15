@@ -83,7 +83,7 @@ dotnet test src/NetCoreMQTTExampleJsonConfig.sln
 - Tests are MSTest, in the single test project `src/NetCoreMQTTExampleJsonConfig.Tests`, which
   follows the same package set as the sibling repositories: `Microsoft.NET.Test.Sdk`,
   `MSTest.TestAdapter`, `MSTest.TestFramework`, `coverlet.collector` and `GitVersion.MsBuild`.
-  `dotnet test` runs 35 tests, they need no network and no broker. Each test of `AesCryptorTests`
+  `dotnet test` runs 36 tests, they need no network and no broker. Each test of `AesCryptorTests`
   writes into its own directory below `Path.GetTempPath()` and deletes it afterwards, so a test run
   leaves the working tree untouched. Never claim a test run happened without running it.
 - Beyond the tests, a behaviour change in the connection handling is only proven by a real client.
@@ -132,12 +132,13 @@ Do not silently "clean up" these, they are existing behaviour:
   1.0.6.0 to 1.0.12.0, which left `User.Password` empty for every user, so `args.Password != currentUser.Password`
   was always true and nobody could log in. `ConfigTests.ReadingTheShippedConfigReturnsThePasswords`
   is the regression test, it fails the moment the attribute comes back.
-- **`User.ValidateClientId` defaults to `true`, the shipped `config.json` sets it to `false`.** The
-  flag exists to let a single user connect with any client id, so the C# default `false` silently
-  switched the client id validation off for every user that did not name it, the readme samples
-  included. The default is `true` since version 1.0.14.0. The example configuration writes `false`
-  for all three users on purpose, so the shipped broker keeps accepting any client id, and
-  `ConfigTests` pins both halves of that.
+- **`User.ValidateClientId` defaults to `true` and the shipped `config.json` names it for every
+  user.** The flag exists to let a single user connect with any client id, so the C# default `false`
+  silently switched the client id validation off for every user that did not name it, the readme
+  samples included. The default is `true` since version 1.0.14.0. The example configuration writes
+  the flag out for all three users on purpose and shows both sides: `Hans` and `Hans3` accept any
+  client id, the prefix user `Hans2` has its client id checked against `Test_`, which is the only
+  user that exercises the prefix check. `ConfigTests` pins the default and all three values.
 - **A client identifier prefix is checked with `StartsWith`.** Until version 1.0.14.0 the prefix was
   only registered in `ClientIdPrefixesUsed` and never compared, so a user with a `ClientIdPrefix`
   was accepted with any client identifier at all. The check runs before the prefix is registered,
