@@ -163,10 +163,11 @@ Do not silently "clean up" these, they are existing behaviour:
   so the call sites in `AesCryptor.cs` read `Crypt.Encrypt` and `Crypt.Decrypt` and the library can
   be swapped in exactly one line. The alias was originally needed because the old package named its
   class like its namespace, it is kept because it still earns its place.
-- **`GetTimeZoneOffset` is hard coded to Central Europe.** It returns two hours during daylight
-  saving time and one hour otherwise, no matter which time zone the machine is in. It is only used
-  to compute the expiry of the throttling cache entry, so being off by an hour costs nothing.
-  `DateTimeExtensionsTests` therefore asserts the range, not a single value.
+- **`GetTimeZoneOffset` asks the local time zone.** It returns `TimeZoneInfo.Local.GetUtcOffset` for
+  the given date, daylight saving time included. Until version 1.0.14.0 it returned a hard coded one
+  or two hours, which is only correct for Central Europe. It is used to compute the expiry of the
+  throttling cache entry, so `DateTimeExtensionsTests` compares against `TimeZoneInfo.Local` instead
+  of a literal.
 - **Debug builds open an unencrypted endpoint.** `Main` adds `WithDefaultEndpoint` on port 1883 only
   under `#if DEBUG`. A Release build listens on the configured port over TLS 1.2 and nothing else.
 - **The connection log never contains a password.** `LogMessage(ValidatingConnectionEventArgs, bool)`

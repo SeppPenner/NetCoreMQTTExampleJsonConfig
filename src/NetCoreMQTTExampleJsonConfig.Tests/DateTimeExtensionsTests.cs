@@ -68,16 +68,30 @@ public class DateTimeExtensionsTests
     }
 
     /// <summary>
-    ///     Checks that the time zone offset is one of the two Central European offsets. The offsets are hard coded in
-    ///     <see cref="DateTimeExtensions.GetTimeZoneOffset"/>, so this holds no matter which time zone the machine is in.
+    ///     Checks that the offset of the local time zone is returned. The offset used to be hard coded to one or two
+    ///     hours, which is only correct for Central Europe and silently wrong everywhere else.
     /// </summary>
     [TestMethod]
-    public void GetTimeZoneOffsetReturnsACentralEuropeanOffset()
+    public void GetTimeZoneOffsetReturnsTheOffsetOfTheLocalTimeZone()
     {
-        var winter = new DateTime(2026, 1, 15, 12, 0, 0).GetTimeZoneOffset();
-        var summer = new DateTime(2026, 7, 15, 12, 0, 0).GetTimeZoneOffset();
+        var winterDate = new DateTime(2026, 1, 15, 12, 0, 0);
+        var summerDate = new DateTime(2026, 7, 15, 12, 0, 0);
 
-        CollectionAssert.Contains(new[] { TimeSpan.FromHours(1), TimeSpan.FromHours(2) }, winter);
-        CollectionAssert.Contains(new[] { TimeSpan.FromHours(1), TimeSpan.FromHours(2) }, summer);
+        Assert.AreEqual(TimeZoneInfo.Local.GetUtcOffset(winterDate), winterDate.GetTimeZoneOffset());
+        Assert.AreEqual(TimeZoneInfo.Local.GetUtcOffset(summerDate), summerDate.GetTimeZoneOffset());
+    }
+
+    /// <summary>
+    ///     Checks that the end of the month carries the offset of the local time zone for that date.
+    /// </summary>
+    [TestMethod]
+    public void EndOfCurrentMonthUsesTheLocalTimeZoneOffset()
+    {
+        var date = new DateTimeOffset(new DateTime(2026, 8, 14, 12, 0, 0), TimeSpan.FromHours(2));
+        var expectedOffset = TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 8, 31, 23, 59, 59));
+
+        var result = date.EndOfCurrentMonth();
+
+        Assert.AreEqual(expectedOffset, result.Offset);
     }
 }
