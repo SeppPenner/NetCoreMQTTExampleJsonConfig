@@ -134,6 +134,11 @@ Users can be defined in two different ways (The ways can be combined making sure
 }
 ```
 
+`ValidateClientId` defaults to `true`, so leaving it out means the client id or the client id prefix of a user
+is checked. Set it to `false` for a user that may connect with any client id, as in the third example above.
+The `config.json` shipped in this repository sets it to `false` for every user, so the example broker accepts
+any client id until you change that.
+
 ## Temporarily locking clients
 Users can be blocked temporarily (until the end of the current month) if they exceed a certain data quota.
 Therefore, the parameter `ThrottleUser` must be set to` true` and `MonthlyByteLimit` to the desired threshold in bytes.

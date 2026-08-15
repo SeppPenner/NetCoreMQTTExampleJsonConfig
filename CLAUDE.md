@@ -132,6 +132,12 @@ Do not silently "clean up" these, they are existing behaviour:
   1.0.6.0 to 1.0.12.0, which left `User.Password` empty for every user, so `args.Password != currentUser.Password`
   was always true and nobody could log in. `ConfigTests.ReadingTheShippedConfigReturnsThePasswords`
   is the regression test, it fails the moment the attribute comes back.
+- **`User.ValidateClientId` defaults to `true`, the shipped `config.json` sets it to `false`.** The
+  flag exists to let a single user connect with any client id, so the C# default `false` silently
+  switched the client id validation off for every user that did not name it, the readme samples
+  included. The default is `true` since version 1.0.14.0. The example configuration writes `false`
+  for all three users on purpose, so the shipped broker keeps accepting any client id, and
+  `ConfigTests` pins both halves of that.
 - **A client identifier prefix is checked with `StartsWith`.** Until version 1.0.14.0 the prefix was
   only registered in `ClientIdPrefixesUsed` and never compared, so a user with a `ClientIdPrefix`
   was accepted with any client identifier at all. The check runs before the prefix is registered,

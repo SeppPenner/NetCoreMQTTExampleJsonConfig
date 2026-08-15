@@ -85,9 +85,48 @@ public class ConfigTests
     {
         var config = TestDataProvider.GetShippedConfig();
         var firstUser = config.Users.First();
-        Assert.IsFalse(firstUser.ValidateClientId);
         Assert.IsFalse(firstUser.ThrottleUser);
         Assert.IsNull(firstUser.MonthlyByteLimit);
+    }
+
+    /// <summary>
+    ///     Checks that a user without the client identifier validation flag gets it switched on. The C# default
+    ///     <c>false</c> used to switch the validation off for everybody who did not name the flag.
+    /// </summary>
+    [TestMethod]
+    public void AUserWithoutTheValidationFlagValidatesItsClientId()
+    {
+        const string Json = """
+                            {
+                              "Port": 8883,
+                              "Users": [
+                                {
+                                  "UserName": "Sepp",
+                                  "ClientId": "Sepp",
+                                  "Password": "Sepp"
+                                }
+                              ]
+                            }
+                            """;
+
+        var config = JsonConvert.DeserializeObject<Config>(Json);
+        Assert.IsNotNull(config);
+        Assert.IsTrue(config.Users.Single().ValidateClientId);
+    }
+
+    /// <summary>
+    ///     Checks that the shipped configuration file switches the client identifier validation off for every user.
+    ///     The example is meant to accept any client id, which only holds while the flag is written out.
+    /// </summary>
+    [TestMethod]
+    public void TheShippedConfigSwitchesTheClientIdValidationOff()
+    {
+        var config = TestDataProvider.GetShippedConfig();
+
+        foreach (var user in config.Users)
+        {
+            Assert.IsFalse(user.ValidateClientId, $"The client id validation of user {user.UserName} is switched on.");
+        }
     }
 
     /// <summary>
