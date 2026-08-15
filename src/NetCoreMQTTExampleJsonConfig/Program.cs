@@ -40,9 +40,10 @@ public sealed class Program
     private static readonly ILogger Logger = Log.ForContext<Program>();
 
     /// <summary>
-    /// The client identifiers.
+    /// The client identifiers that are currently connected. A concurrent collection because the MQTT server calls the
+    /// connection and disconnection handlers from more than one thread.
     /// </summary>
-    private static readonly HashSet<string> clientIds = [];
+    private static readonly ConcurrentDictionary<string, bool> clientIds = new();
 
     /// <summary>
     /// The configuration.
@@ -108,7 +109,7 @@ public sealed class Program
                 return Task.CompletedTask;
             }
 
-            if (clientIds.TryGetValue(args.ClientId, out var _))
+            if (clientIds.ContainsKey(args.ClientId))
             {
                 args.ReasonCode = MqttConnectReasonCode.ClientIdentifierNotValid;
                 Logger.Warning("A client with client id {ClientId} is already connected", args.ClientId);
@@ -140,9 +141,15 @@ public sealed class Program
 
             if (!currentUser.ValidateClientId)
             {
+                if (!clientIds.TryAdd(args.ClientId, true))
+                {
+                    args.ReasonCode = MqttConnectReasonCode.ClientIdentifierNotValid;
+                    Logger.Warning("A client with client id {ClientId} is already connected", args.ClientId);
+                    return Task.CompletedTask;
+                }
+
                 args.ReasonCode = MqttConnectReasonCode.Success;
                 args.SessionItems.Add(args.ClientId, currentUser);
-                clientIds.Add(args.ClientId);
                 LogMessage(args, true);
                 return Task.CompletedTask;
             }
@@ -175,8 +182,14 @@ public sealed class Program
                 args.SessionItems.Add(currentUser.ClientIdPrefix, currentUser);
             }
 
+            if (!clientIds.TryAdd(args.ClientId, true))
+            {
+                args.ReasonCode = MqttConnectReasonCode.ClientIdentifierNotValid;
+                Logger.Warning("A client with client id {ClientId} is already connected", args.ClientId);
+                return Task.CompletedTask;
+            }
+
             args.ReasonCode = MqttConnectReasonCode.Success;
-            clientIds.Add(args.ClientId);
             LogMessage(args, true);
             return Task.CompletedTask;
         }
@@ -374,13 +387,14 @@ public sealed class Program
     }
 
     /// <summary>
-    /// Handles the client connected event.
+    /// Handles the client disconnected event and frees the client identifier for the next connection.
     /// </summary>
     /// <param name="args">The arguments.</param>
-    private static async Task ClientDisconnectedAsync(ClientDisconnectedEventArgs args)
+    /// <returns>A <see cref="Task"/> representing any asynchronous operation.</returns>
+    private static Task ClientDisconnectedAsync(ClientDisconnectedEventArgs args)
     {
-        clientIds.Remove(args.ClientId);
-        await Task.Delay(1);
+        clientIds.TryRemove(args.ClientId, out _);
+        return Task.CompletedTask;
     }
 
     /// <summary>

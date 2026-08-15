@@ -142,9 +142,13 @@ Do not silently "clean up" these, they are existing behaviour:
   only registered in `ClientIdPrefixesUsed` and never compared, so a user with a `ClientIdPrefix`
   was accepted with any client identifier at all. The check runs before the prefix is registered,
   otherwise a rejected client would still add its prefix to that list.
-- **`clientIds` has to be filled.** The set exists to reject a client id that is already connected,
-  `ClientDisconnectedAsync` removes from it, but until 1.0.13.0 nothing ever added to it, so the
-  check was dead code. Entries are added on both success paths of `ValidateConnectionAsync`.
+- **`clientIds` has to be filled and it is concurrent.** The collection exists to reject a client id
+  that is already connected, `ClientDisconnectedAsync` removes from it, but until 1.0.13.0 nothing
+  ever added to it, so the check was dead code. Entries are added on both success paths of
+  `ValidateConnectionAsync`. It is a `ConcurrentDictionary` since 1.0.14.0, a `HashSet` cannot carry
+  the connection and disconnection handlers of the MQTT server, which run on more than one thread.
+  The `TryAdd` result decides, a second client with the same identifier is rejected there and not by
+  the `ContainsKey` check at the top of the method, which only saves the lookup work.
 - **The configuration file encrypts itself on first start.** `ReadConfiguration` reads `config.json`,
   encrypts it to `config.json.aes` and deletes the plain file. Every later start finds no
   `config.json` and decrypts `config.json.aes` instead. That means the build output directory looks
