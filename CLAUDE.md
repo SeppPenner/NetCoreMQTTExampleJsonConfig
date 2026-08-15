@@ -159,9 +159,12 @@ Do not silently "clean up" these, they are existing behaviour:
   `DateTimeExtensionsTests` therefore asserts the range, not a single value.
 - **Debug builds open an unencrypted endpoint.** `Main` adds `WithDefaultEndpoint` on port 1883 only
   under `#if DEBUG`. A Release build listens on the configured port over TLS 1.2 and nothing else.
-- **Failed logins log the password in clear text.** `LogMessage(ValidatingConnectionEventArgs, bool)`
-  is called with `showPassword: true` on every rejection. It is deliberate for an example that is
-  meant to be debugged, and it is the reason the log file must not leave a real machine.
+- **The connection log never contains a password.** `LogMessage(ValidatingConnectionEventArgs, bool)`
+  writes `New connection: ...` for an accepted client and `Connection failed for clientId = ...` for
+  a rejected one, and the `bool` says which of the two it is. Until version 1.0.14.0 that parameter
+  was called `showPassword`, every rejection logged the plaintext password next to the executable
+  and every line started with `New connection`, so the log said nothing about the decision. Do not
+  put the password back in for debugging.
 - **`TopicChecker.Regex` replaces `+` and `#` with a literal character class.** That is why the
   README lists the supported characters one by one: a topic containing anything outside that class
   never matches a wildcard. Do not "simplify" the class, the tests pin the behaviour.
