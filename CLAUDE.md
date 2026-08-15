@@ -167,8 +167,11 @@ Do not silently "clean up" these, they are existing behaviour:
   never matches a wildcard. Do not "simplify" the class, the tests pin the behaviour.
 - **The certificate is a throwaway.** `certificate.pfx`, `cert.pem` and `key.pem` are a self signed
   test certificate with the password `test`, regenerated in 1.0.13.0 because the original one had
-  expired in June 2020. It is valid until 2036. `.gitattributes` marks `*.pfx` as `binary` so that
-  git never normalizes line endings in it.
+  expired in June 2020 and replaced again in 1.0.14.0 by the certificate that all four MQTT example
+  repositories share. It is valid until 2036-12-31, and the same three files sit in
+  `NetCoreMQTTExampleDapperConfig`, `NetCoreMQTTExampleIdentityConfig` and
+  `NetCoreMQTTExampleJsonConfigHashedPasswords`, so replacing it here means replacing it there as
+  well. `.gitattributes` marks `*.pfx` as `binary` so that git never normalizes line endings in it.
 - **AppVeyor badge without CI in the repository.** `README.md` links an AppVeyor build that is
   configured outside of this repository. There is no `.github` folder and no pipeline file here.
 - **`src/NetCoreMQTTExampleJsonConfig.sln.DotSettings`** is tracked and holds nothing but a ReSharper
