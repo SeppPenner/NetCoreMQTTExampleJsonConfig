@@ -92,6 +92,7 @@ public sealed class Program
         mqttServer.ClientDisconnectedAsync += ClientDisconnectedAsync;
         await mqttServer.StartAsync();
         Console.ReadLine();
+        await mqttServer.StopAsync();
     }
 
     /// <summary>
