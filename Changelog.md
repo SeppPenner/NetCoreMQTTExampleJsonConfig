@@ -1,5 +1,6 @@
 # Change history
 
+* **Version 1.0.14.0 (2026-08-15)** : Renewed the example certificate (now the same one in all four MQTT example repositories, valid until 2036-12-31), added the missing check of the client identifier against the client identifier prefix of a user, switched the client identifier validation on by default (the shipped config.json switches it off for its three users), removed the plaintext password from the log and named the rejected connections there, took the time zone offset from the local time zone, put the connected client identifiers into a concurrent collection, stopped the MQTT server when the process ends.
 * **Version 1.0.13.0 (2026-08-14)** : Updated nuget packages, moved to Net 10.0, fixed the TLS certificate handover that broke every connection, fixed the user password that was never read from the configuration, fixed the client id check that never ran, renewed the expired example certificate, added tests.
 * **Version 1.0.12.0 (2025-01-07)** : Updated Nuget packages, added audit mode, moved to Net9.0.
 * **Version 1.0.11.0 (2024-01-04)** : Updated nuget packages, moved to Net 8.0.
