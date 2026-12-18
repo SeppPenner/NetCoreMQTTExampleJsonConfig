@@ -64,7 +64,7 @@ dotnet build src/NetCoreMQTTExampleJsonConfig.sln
 dotnet test src/NetCoreMQTTExampleJsonConfig.sln
 ```
 
-- Single target framework `net10.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
+- Single target framework `net11.0` in both projects, no multi-targeting, no `RuntimeIdentifiers`.
   Nothing in the code is Windows specific.
 - All build properties live directly in the two `.csproj` files and are duplicated there. There is
   **no** `Directory.Build.props` in this repository.
